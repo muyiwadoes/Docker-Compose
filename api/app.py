@@ -8,13 +8,17 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 
 @app.route("/")
 def home():
-    return jsonify({"message": "Errandy API is running"})
+    return jsonify({"message": "Hello, Topnuch API is running"})
 
 @app.route("/health")
 def health():
     try:
-        conn = psycopg2.connect(DATABASE_URL)
+        import psycopg2.pool
+
+        pool = psycopg2.pool.SimpleConnectionPool(1, 10, DATABASE_URL)
         conn.close()
+        conn = pool.getconn()
+        pool.putconn(conn)
         return jsonify({"status": "ok", "db": "connected"})
     except Exception as e:
         return jsonify({"status": "error", "db": str(e)}), 500
